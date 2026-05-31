@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园AI百事通 — 你的智能校园助手</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">🎓</span>
+                <span class="logo-text">校园AI百事通</span>
+            </div>
+            <div class="header-subtitle">AI赋能校园生活 · 让每一天更高效</div>
+            <div class="header-actions">
+                <button class="api-settings-btn" onclick="toggleSettings()" title="API设置">
+                    <span>⚙️</span>
+                    <span class="api-status-dot" id="apiStatusDot"></span>
+                </button>
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主体布局 -->
+    <div class="app-container">
+        <!-- 侧边导航 -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="ai-badge">🤖 AI 助手</div>
+                <div class="ai-status">在线 · 随时为你服务</div>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item active" data-module="chat" onclick="switchModule('chat')">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-text">AI智能问答</span>
+                    <span class="nav-desc">校园问题随时问</span>
+                </li>
+                <li class="nav-item" data-module="study" onclick="switchModule('study')">
+                    <span class="nav-icon">📚</span>
+                    <span class="nav-text">学习资料生成器</span>
+                    <span class="nav-desc">知识卡片·复习计划</span>
+                </li>
+                <li class="nav-item" data-module="resume" onclick="switchModule('resume')">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">简历优化助手</span>
+                    <span class="nav-desc">求职准备更自信</span>
+                </li>
+                <li class="nav-item" data-module="event" onclick="switchModule('event')">
+                    <span class="nav-icon">🎯</span>
+                    <span class="nav-text">活动策划助手</span>
+                    <span class="nav-desc">班级活动轻松办</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="footer-info">
+                    <span>🏆 AI创意应用挑战赛</span>
+                    <span>E类 · 综合应用</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 遮罩层（移动端） -->
+        <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- ==================== 模块1：AI智能问答 ==================== -->
+            <section class="module active" id="module-chat">
+                <div class="module-header">
+                    <h1>💬 重庆财经学院 · AI智能问答</h1>
+                    <p>我是重财专属AI助手！可以联网搜索学校官网、公众号、抖音小红书上的信息，还能查课表考试——登录后直接问我即可。</p>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-sidebar">
+                        <!-- 学生登录面板 -->
+                        <div class="sidebar-card" id="studentCard">
+                            <h3>🔑 学生登录</h3>
+                            <p class="sidebar-card-desc">用真实学号注册或登录，填写真实专业信息</p>
+                            <button class="login-toggle-btn" id="studentLoginBtn" onclick="showStudentLogin()">
+                                👤 登录 / 注册
+                            </button>
+                            <div class="student-info-display" id="studentInfoDisplay"></div>
+                            <div class="student-login-panel" id="studentLoginPanel" style="display:none;">
+                                <!-- 登录/注册切换 -->
+                                <div class="login-tabs">
+                                    <button class="login-tab active" onclick="switchLoginTab('login')">登录</button>
+                                    <button class="login-tab" onclick="switchLoginTab('register')">新用户注册</button>
+                                </div>
+
+                                <!-- 登录模式 -->
+                                <div class="login-form active" id="loginForm">
+                                    <div class="input-group" style="margin-bottom:6px;">
+                                        <input type="text" id="studentIdInput" placeholder="输入你的真实学号">
+                                    </div>
+                                    <div class="input-group" style="margin-bottom:6px;">
+                                        <input type="password" id="studentPasswordInput" placeholder="密码">
+                                    </div>
+                                    <button class="login-submit-btn" onclick="studentLogin()">🔓 登录</button>
+                                </div>
+
+                                <!-- 注册模式 -->
+                                <div class="login-form" id="registerForm">
+                                    <div class="input-group" style="margin-bottom:4px;">
+                                        <input type="text" id="regStudentId" placeholder="学号 *（你的真实学号）">
+                                    </div>
+                                    <div class="input-group" style="margin-bottom:4px;">
+                                        <input type="password" id="regPassword" placeholder="密码 *（至少4位）">
+                                    </div>
+                                    <div class="input-group" style="margin-bottom:4px;">
+                                        <input type="text" id="regName" placeholder="姓名（如：张三）">
+                                    </div>
+                                    <div class="input-group" style="margin-bottom:4px;">
+                                        <select id="regCollege">
+                                            <option value="">选择学院（可选）</option>
+                                            <option value="会计学院">会计学院</option>
+                                            <option value="金融学院">金融学院</option>
+                                            <option value="经济学院">经济学院</option>
+                                            <option value="工商管理学院">工商管理学院</option>
+                                            <option value="大数据与人工智能学院">大数据与人工智能学院</option>
+                                            <option value="新媒体艺术学院">新媒体艺术学院</option>
+                                            <option value="商务学院">商务学院</option>
+                                            <option value="外国语学院">外国语学院</option>
+                                            <option value="马克思主义学院">马克思主义学院</option>
+                                            <option value="通识教育学院">通识教育学院</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group" style="margin-bottom:4px;">
+                                        <input type="text" id="regMajor" placeholder="专业（如：会计学、金融学）">
+                                    </div>
+                                    <div class="input-row" style="gap:6px;">
+                                        <div class="input-group" style="flex:1;margin-bottom:4px;">
+                                            <input type="text" id="regGrade" placeholder="年级（如：2024级）">
+                                        </div>
+                                        <div class="input-group" style="flex:1;margin-bottom:4px;">
+                                            <input type="text" id="regClass" placeholder="班级（如：会计2401）">
+                                        </div>
+                                    </div>
+                                    <button class="login-submit-btn" onclick="studentRegister()" style="background:#10B981;">✅ 注册并登录</button>
+                                </div>
+
+                                <div class="login-error" id="loginError"></div>
+                                <div class="login-hint">
+                                    💡 用真实学号注册后，可填写真实学院和专业。<br>
+                                    演示账号：<strong>20240101001</strong> / <strong>123456</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 快捷功能 -->
+                        <div class="sidebar-card">
+                            <h3>⚡ 快捷功能</h3>
+                            <button class="quick-action-btn" onclick="showCourseSchedule()">📅 查看我的课表</button>
+                            <button class="quick-action-btn" onclick="showExamSchedule()">📝 查看考试安排</button>
+                            <button class="quick-action-btn" onclick="askQuickQuestion('重庆财经学院有哪些学院和专业？')">🏛 学校有哪些学院？</button>
+                            <button class="quick-action-btn" onclick="askQuickQuestion('重庆财经学院的录取分数线是多少？')">📊 录取分数线？</button>
+                        </div>
+
+                        <!-- 热门问题 -->
+                        <div class="sidebar-card">
+                            <h3>🔥 学校相关问题</h3>
+                            <button class="quick-q-btn" onclick="askQuickQuestion('重庆财经学院会计学院有哪些专业？师资怎么样？')">📖 会计学院专业和师资</button>
+                            <button class="quick-q-btn" onclick="askQuickQuestion('重财图书馆怎么预约座位？开放时间是？')">🏫 图书馆预约和开放时间</button>
+                            <button class="quick-q-btn" onclick="askQuickQuestion('重庆财经学院的奖学金有哪些？怎么申请？')">💰 奖学金申请条件</button>
+                            <button class="quick-q-btn" onclick="askQuickQuestion('重财附近有什么好吃的？宿舍条件怎么样？')">🏠 周边美食和宿舍条件</button>
+                            <button class="quick-q-btn" onclick="askQuickQuestion('重庆财经学院就业率怎么样？有哪些企业来招聘？')">💼 就业率和招聘企业</button>
+                            <button class="quick-q-btn" onclick="askQuickQuestion('大一新生入学需要准备什么？有什么注意事项？')">🎯 新生入学指南</button>
+                        </div>
+                        
+                    </div>
+                    <div class="chat-main">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message bot">
+                                <div class="message-avatar">🤖</div>
+                                <div class="message-content">
+                                    <div class="message-text">
+                                        <p>你好！我是<strong>重庆财经学院校园AI百事通</strong>！🎓</p>
+                                        <p style="font-size:0.75rem;color:#9CA3AF;">页面加载中…</p>
+                                        <p>我可以帮你：</p>
+                                        <ul>
+                                            <li>🌐 <strong>搜索学校信息</strong>：官网通知、学院专业、招生就业等</li>
+                                            <li>📅 <strong>查询个人课表</strong>：登录后可查看本学期课程安排</li>
+                                            <li>📝 <strong>考试安排</strong>：登录后可查看期末考试时间和考场</li>
+                                            <li>📖 <strong>学习问题</strong>：课程规划、复习方法、论文写作</li>
+                                            <li>🏫 <strong>校园生活</strong>：设施使用、活动信息、日常服务</li>
+                                        </ul>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-input-area">
+                            <div class="chat-input-wrapper">
+                                <textarea id="chatInput" placeholder="输入问题，如：重财会计学院怎么样？或者：看课表" rows="1" onkeydown="handleChatKeydown(event)"></textarea>
+                                <button class="send-btn" onclick="sendMessage()" title="发送">
+                                    <span>➤</span>
+                                </button>
+                            </div>
+                            <div class="chat-input-hint">按 Enter 发送 | 问学校自动联网搜索 | 输入"看课表""考试安排"查个人信息</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 模块2：学习资料生成器 ==================== -->
+            <section class="module" id="module-study">
+                <div class="module-header">
+                    <h1>📚 学习资料生成器</h1>
+                    <p>输入课程主题，AI帮你生成知识卡片、复习提纲、重点总结和练习题，让复习更高效！</p>
+                </div>
+
+                <div class="study-container">
+                    <!-- 输入区域 -->
+                    <div class="study-input-section">
+                        <div class="input-group">
+                            <label>📖 课程/主题名称</label>
+                            <input type="text" id="studySubject" placeholder="例如：高等数学、大学英语、数据结构……">
+                        </div>
+                        <div class="input-group">
+                            <label>🎯 具体章节（可选）</label>
+                            <input type="text" id="studyChapter" placeholder="例如：第三章 导数与微分">
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>📊 生成类型</label>
+                                <select id="studyType">
+                                    <option value="all">综合资料包（推荐）</option>
+                                    <option value="cards">知识卡片</option>
+                                    <option value="outline">复习提纲</option>
+                                    <option value="summary">重点总结</option>
+                                    <option value="exercises">练习题集</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>📈 难度等级</label>
+                                <select id="studyLevel">
+                                    <option value="beginner">入门基础</option>
+                                    <option value="intermediate" selected>进阶提高</option>
+                                    <option value="advanced">高级深入</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="generate-btn" onclick="generateStudyMaterial()">
+                            ✨ 生成学习资料
+                        </button>
+                    </div>
+
+                    <!-- 输出区域 -->
+                    <div class="study-output-section" id="studyOutput">
+                        <div class="output-placeholder">
+                            <div class="placeholder-icon">📚</div>
+                            <h3>输入主题，生成专属学习资料</h3>
+                            <p>AI将为你生成结构化的知识卡片、复习提纲、重点总结和练习题</p>
+                            <div class="placeholder-examples">
+                                <span>示例：高等数学-导数章节</span>
+                                <span>示例：大学英语四级-写作技巧</span>
+                                <span>示例：数据结构-树与图</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 模块3：简历优化助手 ==================== -->
+            <section class="module" id="module-resume">
+                <div class="module-header">
+                    <h1>📝 简历优化助手</h1>
+                    <p>上传你的简历草稿或描述你的经历，AI帮你优化表达、突出亮点、提升竞争力，助你斩获心仪offer！</p>
+                </div>
+
+                <div class="resume-container">
+                    <div class="resume-input-section">
+                        <div class="resume-tabs">
+                            <button class="resume-tab active" onclick="switchResumeTab('draft')">📄 粘贴简历草稿</button>
+                            <button class="resume-tab" onclick="switchResumeTab('guided')">📋 引导式填写</button>
+                        </div>
+
+                        <!-- 粘贴草稿模式 -->
+                        <div class="resume-panel active" id="resume-panel-draft">
+                            <div class="input-group">
+                                <label>📄 粘贴你的简历草稿</label>
+                                <textarea id="resumeDraft" rows="10" placeholder="请粘贴你的简历草稿内容……&#10;&#10;例如：&#10;教育背景：XX大学 计算机科学专业 大二&#10;项目经历：参与过校园小程序开发&#10;技能：Python、Java基础&#10;……"></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label>🎯 目标岗位类型（可选）</label>
+                                <input type="text" id="resumeTarget" placeholder="例如：互联网产品经理、软件开发工程师、市场营销……">
+                            </div>
+                            <button class="generate-btn" onclick="optimizeResume()">
+                                ✨ AI优化简历
+                            </button>
+                        </div>
+
+                        <!-- 引导填写模式 -->
+                        <div class="resume-panel" id="resume-panel-guided">
+                            <div class="input-group">
+                                <label>🏫 教育背景</label>
+                                <input type="text" id="guided-edu" placeholder="学校、专业、年级、GPA等">
+                            </div>
+                            <div class="input-group">
+                                <label>💼 实习/项目经历</label>
+                                <textarea id="guided-exp" rows="4" placeholder="描述你参与过的项目或实习经历……"></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label>🛠 技能特长</label>
+                                <input type="text" id="guided-skills" placeholder="例如：Python、数据分析、视频剪辑、文案写作……">
+                            </div>
+                            <div class="input-group">
+                                <label>🏆 获奖与证书</label>
+                                <input type="text" id="guided-awards" placeholder="奖学金、竞赛获奖、资格证书等">
+                            </div>
+                            <div class="input-group">
+                                <label>🎯 目标岗位</label>
+                                <input type="text" id="guided-target" placeholder="你想申请的岗位类型">
+                            </div>
+                            <button class="generate-btn" onclick="optimizeResumeGuided()">
+                                ✨ AI生成优化简历
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="resume-output-section" id="resumeOutput">
+                        <div class="output-placeholder">
+                            <div class="placeholder-icon">📝</div>
+                            <h3>AI简历优化结果将显示在这里</h3>
+                            <p>提供你的简历草稿或经历信息，AI将从结构、表达、亮点突出等方面进行优化</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 模块4：活动策划助手 ==================== -->
+            <section class="module" id="module-event">
+                <div class="module-header">
+                    <h1>🎯 活动策划助手</h1>
+                    <p>班级活动、社团招新、主题晚会……输入活动需求，AI帮你生成完整策划方案、物资清单和宣传文案！</p>
+                </div>
+
+                <div class="event-container">
+                    <div class="event-input-section">
+                        <div class="input-group">
+                            <label>🎉 活动名称</label>
+                            <input type="text" id="eventName" placeholder="例如：班级迎新晚会、社团招新活动……">
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>👥 预计人数</label>
+                                <input type="text" id="eventPeople" placeholder="例如：30-50人">
+                            </div>
+                            <div class="input-group">
+                                <label>💰 预算范围</label>
+                                <input type="text" id="eventBudget" placeholder="例如：500-1000元">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>📝 活动描述与需求</label>
+                            <textarea id="eventDesc" rows="4" placeholder="请描述你想要举办的活动类型、目的、特殊需求等……&#10;&#10;例如：想举办一个趣味运动会，希望包含团队协作游戏，持续2小时左右，室内场地……"></textarea>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>⏱ 活动时长</label>
+                                <select id="eventDuration">
+                                    <option value="1h">1小时</option>
+                                    <option value="2h" selected>2小时</option>
+                                    <option value="3h">3小时（半天）</option>
+                                    <option value="day">全天</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>📍 场地类型</label>
+                                <select id="eventVenue">
+                                    <option value="indoor">室内</option>
+                                    <option value="outdoor">室外</option>
+                                    <option value="online">线上</option>
+                                    <option value="hybrid">室内+室外</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="generate-btn" onclick="generateEventPlan()">
+                            ✨ 生成活动策划方案
+                        </button>
+                    </div>
+
+                    <div class="event-output-section" id="eventOutput">
+                        <div class="output-placeholder">
+                            <div class="placeholder-icon">🎯</div>
+                            <h3>活动策划方案将显示在这里</h3>
+                            <p>输入活动信息，AI将为你生成完整的策划方案，包括流程安排、物资清单和宣传文案</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- API设置面板 -->
+    <div class="settings-overlay" id="settingsOverlay" onclick="toggleSettings()"></div>
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-header">
+            <h2>⚙️ API 设置</h2>
+            <button class="settings-close" onclick="toggleSettings()">✕</button>
+        </div>
+        <div class="settings-body">
+            <div class="settings-info">
+                <p>✨ <strong>默认接入星火大模型（免费）</strong>，也支持DeepSeek、智谱、通义千问等。</p>
+                <p style="font-size:0.8rem;color:#6B7280;margin-top:8px;">
+                    📌 <strong>免费获取星火Key（2分钟）：</strong><br>
+                    ① 打开 <strong>console.xfyun.cn</strong> 注册 → 创建应用<br>
+                    ② 在应用页面点击"领取"<strong>Spark Lite免费额度</strong><br>
+                    ③ 复制<strong>【APIPassword】</strong>（⚠️不是AppID，不是APISecret）<br>
+                    ④ 粘贴到下方API Key栏 → 保存 → 测试连接
+                </p>
+            </div>
+
+            <div class="input-group">
+                <label>🌐 API 地址</label>
+                <input type="text" id="apiBaseUrl" placeholder="https://api.deepseek.com/v1">
+                <span class="input-hint">DeepSeek默认地址，也支持其他兼容OpenAI的API</span>
+            </div>
+
+            <div class="input-group">
+                <label>🔑 API Key</label>
+                <input type="password" id="apiKey" placeholder="sk-xxxxxxxxxxxxxxxx">
+                <span class="input-hint">密钥仅保存在你的浏览器本地，不会上传到任何服务器</span>
+            </div>
+
+            <div class="input-group">
+                <label>🧠 模型名称</label>
+                <input type="text" id="apiModel" placeholder="deepseek-chat">
+                <span class="input-hint">如 deepseek-chat、glm-4、qwen-turbo、gpt-4o 等</span>
+            </div>
+
+            <div class="input-group">
+                <label>🔗 CORS代理地址（可选，解决浏览器跨域拦截）</label>
+                <input type="text" id="corsProxy" placeholder="留空则不使用代理">
+                <span class="input-hint">推荐代理：https://api.allorigins.win/raw?url= 或自建代理服务</span>
+            </div>
+
+            <div class="settings-actions">
+                <button class="btn-secondary" onclick="testApiConnection()">🔍 测试连接</button>
+                <button class="btn-primary" onclick="saveApiSettings()">💾 保存设置</button>
+            </div>
+            <div class="settings-actions" style="margin-top:6px;">
+                <button class="btn-secondary" onclick="exportConfig()">📤 导出配置</button>
+                <button class="btn-secondary" onclick="importConfig()">📥 导入配置</button>
+            </div>
+            <div style="font-size:0.7rem;color:#9CA3AF;margin-top:6px;text-align:center;">
+                💡 file:// 和 http://localhost 的配置互不相通？导出后在另一个模式下导入即可同步。
+            </div>
+
+            <div class="settings-status" id="settingsStatus"></div>
+
+            <div class="settings-presets">
+                <h3>📋 快速配置（点击自动填入地址和模型）</h3>
+                <div class="preset-list">
+                    <button class="preset-btn" onclick="applyPreset('spark')" style="border:2px solid #4F46E5;background:#EEF2FF;">
+                        <span class="preset-icon">✨</span>
+                        <span class="preset-info">
+                            <strong>⭐ 星火大模型 Lite（默认·免费）</strong>
+                            <small>科大讯飞 | 每日免费1万tokens | 当前默认</small>
+                        </span>
+                    </button>
+                    <button class="preset-btn" onclick="applyPreset('spark_pro')">
+                        <span class="preset-icon">🌟</span>
+                        <span class="preset-info">
+                            <strong>星火大模型 Pro</strong>
+                            <small>科大讯飞 | 更强效果 | 付费</small>
+                        </span>
+                    </button>
+                    <button class="preset-btn" onclick="applyPreset('spark_ultra')">
+                        <span class="preset-icon">💫</span>
+                        <span class="preset-info">
+                            <strong>星火大模型 4.0 Ultra</strong>
+                            <small>科大讯飞 | 最强性能 | 付费</small>
+                        </span>
+                    </button>
+                    <button class="preset-btn" onclick="applyPreset('deepseek')">
+                        <span class="preset-icon">🐋</span>
+                        <span class="preset-info">
+                            <strong>DeepSeek</strong>
+                            <small>注册送500万tokens | 便宜好用</small>
+                        </span>
+                    </button>
+                    <button class="preset-btn" onclick="applyPreset('zhipu')">
+                        <span class="preset-icon">🧠</span>
+                        <span class="preset-info">
+                            <strong>智谱AI (GLM-4)</strong>
+                            <small>高校合作多 | 国产大模型</small>
+                        </span>
+                    </button>
+                    <button class="preset-btn" onclick="applyPreset('qwen')">
+                        <span class="preset-icon">☁️</span>
+                        <span class="preset-info">
+                            <strong>阿里百炼 (通义千问)</strong>
+                            <small>新用户免费额度 | 生态完善</small>
+                        </span>
+                    </button>
+                    <button class="preset-btn" onclick="applyPreset('siliconflow')">
+                        <span class="preset-icon">⚡</span>
+                        <span class="preset-info">
+                            <strong>硅基流动</strong>
+                            <small>聚合多模型 | 注册送额度</small>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
