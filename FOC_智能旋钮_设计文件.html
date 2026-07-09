@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOC触感反馈智能旋钮 - 设计文件</title>
+<style>
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;margin:0;padding:20px;background:#f5f5f5}
+.container{max-width:1400px;margin:0 auto}
+h1{color:#1a1a2e;border-bottom:3px solid #e94560;padding-bottom:10px}
+h2{color:#16213e;margin-top:30px}
+.card{background:#fff;border-radius:8px;padding:20px;margin:15px 0;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid #ddd}
+th{background:#1a1a2e;color:#fff}
+tr:hover{background:#f0f0f0}
+.svg-container{overflow:auto;border:1px solid #ccc;background:#fff;max-height:700px}
+.badge{display:inline-block;padding:3px 8px;border-radius:4px;font-size:12px;margin:2px}
+.badge-mcu{background:#e3f2fd;color:#1565c0}
+.badge-driver{background:#fce4ec;color:#c62828}
+.badge-sensor{background:#e8f5e9;color:#2e7d32}
+.badge-power{background:#fff3e0;color:#e65100}
+.badge-comm{background:#f3e5f5;color:#6a1b9a}
+.tabs{display:flex;gap:5px;margin-bottom:15px;flex-wrap:wrap}
+.tab{padding:10px 20px;background:#ddd;border:none;border-radius:5px 5px 0 0;cursor:pointer;font-size:14px}
+.tab.active{background:#1a1a2e;color:#fff}
+.tab-content{display:none}
+.tab-content.active{display:block}
+pre.code{background:#f8f8f8;padding:15px;border-radius:5px;overflow-x:auto;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>FOC触感反馈智能旋钮 - 设计文件导出</h1>
+<p>EasyEDA Pro (epro2) | 2026-07-08</p>
+
+
+<div class="tabs">
+<button class="tab active" onclick="showTab('summary')">项目概览</button>
+<button class="tab" onclick="showTab('bom')">BOM清单</button>
+<button class="tab" onclick="showTab('schematic')">原理图</button>
+<button class="tab" onclick="showTab('pcb')">PCB布局</button>
+<button class="tab" onclick="showTab('layers')">PCB层结构</button>
+<button class="tab" onclick="showTab('nets')">网络连接</button>
+</div>
+
+
+<div id="summary" class="tab-content active">
+<div class="card">
+<h2>项目信息</h2>
+<table>
+<tr><th>属性</th><th>值</th></tr>
+<tr><td>项目名称</td><td>FOC触感反馈智能旋钮</td></tr>
+<tr><td>主控芯片</td><td><span class="badge badge-mcu">ESP32-S3</span>(原始设计) <span class="badge badge-mcu">ESP32-P4</span>(目标平台)</td></tr>
+<tr><td>电机驱动</td><td><span class="badge badge-driver">TMC6300</span></td></tr>
+<tr><td>磁编码器</td><td><span class="badge badge-sensor">AS5047P</span> (SPI)</td></tr>
+<tr><td>语音芯片</td><td><span class="badge badge-comm">CX800</span> (UART)</td></tr>
+<tr><td>压力传感器</td><td><span class="badge badge-sensor">HX711 + 4x应变片</span></td></tr>
+<tr><td>USB接口</td><td><span class="badge badge-comm">USB Type-C (CH340 + CX800)</span></td></tr>
+<tr><td>PCB层数</td><td>主控:4层 / 下载音频:2层 / 屏幕转接:2层</td></tr>
+<tr><td>板厚</td><td>1.0mm FR-4</td></tr>
+<tr><td>设计工具</td><td>EasyEDA Pro</td></tr>
+</table>
+</div>
+<div class="card">
+<h2>系统架构</h2>
+<pre class="code">
+                FOC触感反馈智能旋钮 - 系统架构
+==============================================================
+    +----------+    +----------+    +-------------------+
+    | ESP32-P4 |    | TMC6300  |    | BLDC 无刷电机      |
+    | 主控制器  |---| 电机驱动  |---| (力反馈执行器)     |
+    |          |    +----------+    +-------------------+
+    | WiFi/BLE |    +----------+    +-------------------+
+    |          |---| AS5047P  |    | 磁编码器(角度反馈)  |
+    | GPIO     |    | SPI位置传感|---|                   |
+    |          |    +----------+    +-------------------+
+    | UART     |---| CX800    |---> 喇叭(语音播报)      |
+    |          |    | 语音芯片  |
+    |          |    +----------+
+    | I2C/GPIO |---| HX711    |---| 应变片x4(压力检测)  |
+    |          |    +----------+
+    | DVP      |---| OV2640   |    摄像头(文字/障碍识别) |
+    |          |    +----------+
+    | SPI      |---| LCD/OLED |    圆形显示屏             |
+    |          |    +----------+
+    | USB-OTG  |---| CH340K   |    USB串口(下载/通信)    |
+    +----------+    +----------+
+</pre>
+</div>
+<div class="card">
+<h2>ESP32-P4 引脚分配</h2>
+<table>
+<tr><th>功能模块</th><th>信号</th><th>GPIO</th><th>说明</th></tr>
+<tr><td rowspan="6">TMC6300 电机驱动</td><td>UH</td><td>GPIO4</td><td>A相上桥臂 PWM</td></tr>
+<tr><td>UL</td><td>GPIO5</td><td>A相下桥臂 PWM</td></tr>
+<tr><td>VH</td><td>GPIO6</td><td>B相上桥臂 PWM</td></tr>
+<tr><td>VL</td><td>GPIO7</td><td>B相下桥臂 PWM</td></tr>
+<tr><td>WH</td><td>GPIO15</td><td>C相上桥臂 PWM</td></tr>
+<tr><td>WL</td><td>GPIO16</td><td>C相下桥臂 PWM</td></tr>
+<tr><td rowspan="4">AS5047P 磁编码器</td><td>CS</td><td>GPIO10</td><td>SPI 片选</td></tr>
+<tr><td>SCK</td><td>GPIO12</td><td>SPI 时钟</td></tr>
+<tr><td>MISO</td><td>GPIO13</td><td>SPI 数据(读)</td></tr>
+<tr><td>MOSI</td><td>GPIO11</td><td>SPI 数据(写)</td></tr>
+<tr><td rowspan="2">HX711 压力传感器</td><td>SCK</td><td>GPIO8</td><td>时钟信号</td></tr>
+<tr><td>DOUT</td><td>GPIO9</td><td>数据输出</td></tr>
+<tr><td rowspan="2">CX800 语音芯片</td><td>TX</td><td>GPIO17</td><td>UART TX</td></tr>
+<tr><td>RX</td><td>GPIO18</td><td>UART RX</td></tr>
+<tr><td rowspan="4">OV2640 摄像头(DVP)</td><td>D0-D7</td><td>GPIO20-27</td><td>8-bit 并行数据</td></tr>
+<tr><td>PCLK</td><td>GPIO28</td><td>像素时钟</td></tr>
+<tr><td>VSYNC</td><td>GPIO29</td><td>帧同步</td></tr>
+<tr><td>HREF</td><td>GPIO30</td><td>行同步</td></tr>
+<tr><td rowspan="4">显示屏 (SPI)</td><td>CS</td><td>GPIO34</td><td>SPI片选</td></tr>
+<tr><td>DC</td><td>GPIO35</td><td>数据/命令</td></tr>
+<tr><td>SCK</td><td>GPIO36</td><td>SPI时钟</td></tr>
+<tr><td>MOSI</td><td>GPIO37</td><td>SPI数据</td></tr>
+<tr><td>按键</td><td>BTN</td><td>GPIO0</td><td>多功能按键</td></tr>
+<tr><td>RGB LED</td><td>LED</td><td>GPIO38</td><td>状态指示</td></tr>
+</table>
+</div>
+</div>
+
+<div id="bom" class="tab-content"><div class="card"><h2>物料清单 (BOM)</h2><table>
+<tr><th>#</th><th>物料名称/规格</th><th>封装</th><th>数量</th><th>位号</th></tr>
+</table></div></div>
+<div id="schematic" class="tab-content"><div class="card"><h2>原理图结构视图</h2>
+<p>基于设计数据自动生成。建议在 EasyEDA Pro 中打开原项目查看完整原理图。</p>
+<div class="svg-container">
+<p style="padding:20px;color:#888">原理图数据较少，请用 EasyEDA Pro 查看。</p>
+</div></div>
+<div class="card"><h2>功能模块</h2><table>
+<tr><th>模块</th><th>器件</th><th>接口</th><th>说明</th></tr>
+<tr><td>主控</td><td>ESP32-S3→ESP32-P4</td><td>-</td><td>双核, WiFi/BLE 5.0, DVP摄像头</td></tr>
+<tr><td>电机驱动</td><td>TMC6300-LA</td><td>6路PWM</td><td>三相无刷电机FOC驱动, 1S锂电</td></tr>
+<tr><td>角度检测</td><td>AS5047P</td><td>SPI 4线</td><td>14-bit磁编码器, FOC位置环反馈</td></tr>
+<tr><td>压力检测</td><td>HX711 + 应变片x4</td><td>2线(SCK/DOUT)</td><td>24-bit ADC, 按压压力→震动反馈</td></tr>
+<tr><td>语音播报</td><td>CX800</td><td>UART</td><td>中文语音合成, 状态播报</td></tr>
+<tr><td>USB接口</td><td>USB Type-C + CH340K</td><td>USB 2.0</td><td>正反插: 程序下载 / 音频文件管理</td></tr>
+<tr><td>显示屏</td><td>圆形 LCD/OLED</td><td>SPI</td><td>显示旋钮状态/菜单</td></tr>
+<tr><td>摄像头</td><td>OV2640</td><td>DVP 8-bit</td><td>200万像素, 文字识别/障碍检测</td></tr>
+<tr><td>电源</td><td>锂电池 + 充电IC</td><td>-</td><td>1S锂电, USB充电</td></tr>
+</table></div></div>
+<div id="pcb" class="tab-content"><div class="card"><h2>PCB布局视图</h2>
+<p>红色=顶层(Top), 蓝色=底层(Bottom), 橙色=焊盘, 黄色=过孔</p>
+<div class="svg-container">
+<p style="padding:20px;color:#888">建议在 EasyEDA Pro 中查看。</p>
+</div></div>
+<div class="card"><h2>PCB统计</h2><table>
+<tr><td>PCB走线</td><td>0</td></tr>
+<tr><td>焊盘</td><td>0</td></tr>
+<tr><td>过孔</td><td>0</td></tr>
+<tr><td>元件</td><td>0</td></tr>
+<tr><td>文本</td><td>0</td></tr>
+<tr><td>填充区</td><td>0</td></tr>
+<tr><td>网络</td><td>0</td></tr>
+</table></div></div>
+<div id="layers" class="tab-content"><div class="card"><h2>PCB层定义</h2><table>
+<tr><th>ID</th><th>层名称</th><th>类型</th><th>颜色</th></tr>
+</table></div></div>
+<div id="nets" class="tab-content"><div class="card"><h2>网络连接 (前100条)</h2><table>
+<tr><th>#</th><th>网络ID</th><th>网络名称</th></tr>
+</table></div></div>
+
+<script>
+function showTab(name){
+  document.querySelectorAll('.tab-content').forEach(function(el){el.classList.remove('active')});
+  document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('active')});
+  document.getElementById(name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</div></body></html>

@@ -1,0 +1,43 @@
+# 编译产物
+.pio/
+build/
+*.elf
+*.bin
+*.hex
+*.o
+*.a
+
+# 依赖
+node_modules/
+.pnp/
+
+# 大文件/二进制
+epro2_extracted/
+*.epro2
+*.epru
+*.webp
+*.rar
+*.zip
+*.7z
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# 系统文件
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# 临时文档
+文档_新.docx
+文档.docx
+*.pyc
+__pycache__/
+
+# Expo
+.expo/
+dist/
+package-lock.json
+*.mp4

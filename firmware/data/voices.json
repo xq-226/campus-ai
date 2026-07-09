@@ -1,0 +1,65 @@
+{
+  "boot": {
+    "complete": "系统启动完成，智能旋钮已就绪",
+    "calibrating": "正在校准电机，请勿触碰旋钮",
+    "calibrated": "校准完成"
+  },
+  "wifi": {
+    "connected": "无线网络已连接",
+    "disconnected": "无线网络已断开",
+    "connecting": "正在连接无线网络"
+  },
+  "modes": {
+    "free": "自由模式",
+    "detents": "档位模式，共{d}个档位",
+    "damping": "阻尼模式",
+    "spring": "弹簧回弹模式",
+    "menu": "菜单导航模式"
+  },
+  "devices": {
+    "light_on": "灯光已打开",
+    "light_off": "灯光已关闭",
+    "light_brightness": "亮度百分之{p}",
+    "ac_on": "空调已打开",
+    "ac_off": "空调已关闭",
+    "ac_temperature": "温度设定为{t}度",
+    "ac_mode_cool": "制冷模式",
+    "ac_mode_heat": "制热模式",
+    "ac_mode_fan": "送风模式",
+    "tv_on": "电视已打开",
+    "tv_off": "电视已关闭",
+    "tv_volume": "电视音量百分之{p}",
+    "music_play": "开始播放",
+    "music_pause": "暂停播放",
+    "music_next": "下一首",
+    "music_prev": "上一首"
+  },
+  "camera": {
+    "ocr_start": "文字识别已启动，请将摄像头对准文字",
+    "ocr_result": "识别结果：{t}",
+    "ocr_failed": "文字识别失败，请重试",
+    "obstacle_left": "左侧有障碍物",
+    "obstacle_right": "右侧有障碍物",
+    "obstacle_front": "前方{d}米有障碍物",
+    "obstacle_clear": "前方安全"
+  },
+  "emergency": {
+    "activated": "紧急模式已启动",
+    "calling": "正在拨打紧急求助电话",
+    "sent": "紧急求助已发送，请等待援助",
+    "cancel": "紧急模式已取消"
+  },
+  "phone": {
+    "incoming": "有来电",
+    "answered": "已接听",
+    "hungup": "已挂断",
+    "rejected": "已拒接"
+  },
+  "system": {
+    "battery_low": "电量不足百分之{b}，请及时充电",
+    "charging": "正在充电",
+    "charged": "充电完成",
+    "settings_saved": "设置已保存",
+    "shutdown": "正在关机"
+  }
+}
